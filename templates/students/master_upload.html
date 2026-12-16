@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Upload master list{% endblock %}
+{% block content %}
+<h3 class="mb-3">Upload master list (CSV)</h3>
+<div class="card shadow-sm" style="max-width:700px;">
+  <div class="card-body">
+    <p>The file needs these columns: <code>enrollment_no, name, branch, graduation_year</code>.
+       Branch is the code (CSE, IT, ECE, ME, CE, EE). Existing enrollment numbers are updated;
+       new ones are added. If any row has an error, nothing is saved.</p>
+    <a href="{% url 'masterlist:sample' %}" class="btn btn-sm btn-outline-secondary mb-3">
+      <i class="bi bi-download"></i> Download sample file</a>
+
+    {% if errors %}
+      <div class="alert alert-danger">
+        <strong>{{ error_count }} problem{{ error_count|pluralize }} found. Nothing was saved.</strong>
+        <ul class="mb-0 mt-2">
+          {% for e in errors %}<li>{{ e }}</li>{% endfor %}
+        </ul>
+        {% if error_count > 20 %}<small>Showing the first 20.</small>{% endif %}
+      </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label" for="{{ form.file.id_for_label }}">{{ form.file.label }}</label>
+        {{ form.file }}
+        {% for e in form.file.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+      <button type="submit" class="btn btn-brand">Upload</button>
+      <a href="{% url 'masterlist:list' %}" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+<nav class="sidebar-nav">
+  {% if user.role == 'tpo' %}
+    <a href="{% url 'dashboard:tpo_home' %}"
+       class="{% if request.resolver_match.view_name == 'dashboard:tpo_home' %}active{% endif %}">
+      <i class="bi bi-speedometer2"></i> Dashboard</a>
+    <a href="{% url 'tpostudents:list' %}"
+       class="{% if request.resolver_match.namespace == 'tpostudents' %}active{% endif %}">
+      <i class="bi bi-people"></i> Students</a>
+    <a href="{% url 'companies:list' %}"
+       class="{% if request.resolver_match.namespace == 'companies' %}active{% endif %}">
+      <i class="bi bi-building"></i> Companies</a>
+    <a href="{% url 'drives:list' %}"
+       class="{% if request.resolver_match.namespace == 'drives' or request.resolver_match.namespace == 'tpoapps' %}active{% endif %}">
+      <i class="bi bi-briefcase"></i> Placement Drives</a>
+    <a href="{% url 'masterlist:list' %}"
+       class="{% if request.resolver_match.namespace == 'masterlist' %}active{% endif %}">
+      <i class="bi bi-card-list"></i> Master List</a>
+    <a href="{% url 'reports:index' %}"
+       class="{% if request.resolver_match.namespace == 'reports' %}active{% endif %}">
+      <i class="bi bi-file-earmark-bar-graph"></i> Reports</a>
+    <a href="{% url 'staff:list' %}"
+       class="{% if request.resolver_match.namespace == 'staff' %}active{% endif %}">
+      <i class="bi bi-person-gear"></i> TPO Accounts</a>
+  {% else %}
+    <a href="{% url 'students:home' %}"
+       class="{% if request.resolver_match.view_name == 'students:home' %}active{% endif %}">
+      <i class="bi bi-house"></i> Dashboard</a>
+    <a href="{% url 'placements:drive_list' %}"
+       class="{% if request.resolver_match.view_name == 'placements:drive_list' or request.resolver_match.view_name == 'placements:drive_detail' %}active{% endif %}">
+      <i class="bi bi-briefcase"></i> Drives</a>
+    <a href="{% url 'placements:my_applications' %}"
+       class="{% if request.resolver_match.view_name == 'placements:my_applications' or request.resolver_match.view_name == 'placements:application_detail' %}active{% endif %}">
+      <i class="bi bi-file-earmark-check"></i> My Applications</a>
+    <a href="{% url 'students:profile' %}"
+       class="{% if request.resolver_match.view_name == 'students:profile' %}active{% endif %}">
+      <i class="bi bi-person"></i> My Profile</a>
+  {% endif %}
+</nav>

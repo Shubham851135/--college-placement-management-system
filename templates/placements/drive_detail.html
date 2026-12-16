@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}{{ drive.company.name }}{% endblock %}
+{% block content %}
+<a href="{% url 'placements:drive_list' %}" class="btn btn-link px-0 mb-2">&larr; Back to drives</a>
+<h3>{{ drive.company.name }} <span class="text-muted fs-5">· {{ drive.job_role }}</span></h3>
+
+<div class="row g-3 mt-1">
+  <div class="col-lg-8">
+    <div class="card shadow-sm mb-3">
+      <div class="card-header bg-white fw-semibold">Drive details</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Location</dt><dd class="col-sm-8">{{ drive.location }}</dd>
+          <dt class="col-sm-4">CTC</dt><dd class="col-sm-8">{{ drive.ctc }} LPA</dd>
+          <dt class="col-sm-4">Vacancies</dt><dd class="col-sm-8">{{ drive.vacancies }}</dd>
+          <dt class="col-sm-4">Drive date</dt><dd class="col-sm-8">{{ drive.drive_date|date:"d M Y" }}</dd>
+          <dt class="col-sm-4">Apply by</dt><dd class="col-sm-8">{{ drive.deadline|date:"d M Y" }}</dd>
+          <dt class="col-sm-4">Required skills</dt><dd class="col-sm-8">{{ drive.required_skills|default:"-"|linebreaksbr }}</dd>
+          <dt class="col-sm-4">Selection process</dt><dd class="col-sm-8">{{ drive.selection_process|default:"-"|linebreaksbr }}</dd>
+          <dt class="col-sm-4">Rounds</dt>
+          <dd class="col-sm-8">
+            {% for r in drive.rounds.all %}{{ forloop.counter }}. {{ r.name }}{% if r.date %} ({{ r.date|date:"d M" }}){% endif %}<br>
+            {% empty %}-{% endfor %}
+          </dd>
+          <dt class="col-sm-4">About the company</dt><dd class="col-sm-8">{{ drive.company.description|linebreaksbr }}</dd>
+          <dt class="col-sm-4">Website</dt>
+          <dd class="col-sm-8">{% if drive.company.website %}<a href="{{ drive.company.website }}" target="_blank" rel="noopener">{{ drive.company.website }}</a>{% else %}-{% endif %}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card shadow-sm mb-3">
+      <div class="card-header bg-white fw-semibold">Eligibility criteria</div>
+      <div class="card-body">
+        <div>Minimum CGPA: <strong>{{ drive.min_cgpa }}</strong></div>
+        <div>Batch: <strong>{{ drive.graduation_year }}</strong></div>
+        <div>Branches: <strong>{% for b in drive.eligible_branches.all %}{{ b.code }}{% if not forloop.last %}, {% endif %}{% endfor %}</strong></div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-semibold">Your application</div>
+      <div class="card-body">
+        {% if application %}
+          <div class="mb-2">Status: {% include 'partials/status_badge.html' with app=application %}</div>
+          <div class="small text-muted mb-3">Applied on {{ application.applied_at|date:"d M Y" }}</div>
+          <a href="{% url 'placements:application_detail' application.pk %}" class="btn btn-outline-primary btn-sm">View details</a>
+          {% if application.can_withdraw %}
+            <form method="post" action="{% url 'placements:application_withdraw' application.pk %}" class="d-inline">
+              {% csrf_token %}
+              <button class="btn btn-outline-danger btn-sm" type="submit">Withdraw</button>
+            </form>
+          {% endif %}
+        {% elif not drive.is_open %}
+          <div class="alert alert-secondary mb-0">The application deadline has passed.</div>
+        {% elif eligible %}
+          <form method="post" action="{% url 'placements:drive_apply' drive.pk %}">
+            {% csrf_token %}
+            <button class="btn btn-brand w-100" type="submit">Apply now</button>
+          </form>
+        {% else %}
+          <div class="alert alert-danger mb-0">
+            <strong>You are not eligible for this drive.</strong>
+            <ul class="mb-0 mt-1">{% for r in reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

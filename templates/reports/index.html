@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h3 class="mb-1">Reports &amp; Export</h3>
+<p class="text-muted">Download any report as CSV or Excel. Reports always reflect the latest data.</p>
+
+<div class="row g-3">
+  <div class="col-md-6 col-xl-4">
+    <div class="card shadow-sm h-100"><div class="card-body d-flex flex-column">
+      <h5>Complete student records</h5>
+      <p class="text-muted small flex-grow-1">Every registered student with branch, CGPA, placement status and best offer. To export a filtered list, use the Export buttons on the Students page.</p>
+      <form method="get" action="{% url 'reports:download' 'students' %}" class="d-flex gap-2">
+        <button class="btn btn-outline-secondary btn-sm" name="format" value="csv" type="submit"><i class="bi bi-filetype-csv"></i> CSV</button>
+        <button class="btn btn-outline-success btn-sm" name="format" value="xlsx" type="submit"><i class="bi bi-file-earmark-excel"></i> Excel</button>
+      </form>
+    </div></div>
+  </div>
+
+  <div class="col-md-6 col-xl-4">
+    <div class="card shadow-sm h-100"><div class="card-body d-flex flex-column">
+      <h5>Company-wise applicant lists</h5>
+      <p class="text-muted small">Every application with its current status.</p>
+      <form method="get" action="{% url 'reports:download' 'applicants' %}" class="mt-auto">
+        <select name="company" class="form-select form-select-sm mb-2">
+          <option value="">All companies</option>
+          {% for c in companies %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+        </select>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-secondary btn-sm" name="format" value="csv" type="submit"><i class="bi bi-filetype-csv"></i> CSV</button>
+          <button class="btn btn-outline-success btn-sm" name="format" value="xlsx" type="submit"><i class="bi bi-file-earmark-excel"></i> Excel</button>
+        </div>
+      </form>
+    </div></div>
+  </div>
+
+  <div class="col-md-6 col-xl-4">
+    <div class="card shadow-sm h-100"><div class="card-body d-flex flex-column">
+      <h5>Company-wise selected students</h5>
+      <p class="text-muted small">Selected students with the package offered.</p>
+      <form method="get" action="{% url 'reports:download' 'selected' %}" class="mt-auto">
+        <select name="company" class="form-select form-select-sm mb-2">
+          <option value="">All companies</option>
+          {% for c in companies %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+        </select>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-secondary btn-sm" name="format" value="csv" type="submit"><i class="bi bi-filetype-csv"></i> CSV</button>
+          <button class="btn btn-outline-success btn-sm" name="format" value="xlsx" type="submit"><i class="bi bi-file-earmark-excel"></i> Excel</button>
+        </div>
+      </form>
+    </div></div>
+  </div>
+
+  <div class="col-md-6 col-xl-4">
+    <div class="card shadow-sm h-100"><div class="card-body d-flex flex-column">
+      <h5>Placed students</h5>
+      <p class="text-muted small flex-grow-1">One row per placed student with their best offer.</p>
+      <form method="get" action="{% url 'reports:download' 'placed' %}" class="d-flex gap-2">
+        <button class="btn btn-outline-secondary btn-sm" name="format" value="csv" type="submit"><i class="bi bi-filetype-csv"></i> CSV</button>
+        <button class="btn btn-outline-success btn-sm" name="format" value="xlsx" type="submit"><i class="bi bi-file-earmark-excel"></i> Excel</button>
+      </form>
+    </div></div>
+  </div>
+
+  <div class="col-md-6 col-xl-4">
+    <div class="card shadow-sm h-100"><div class="card-body d-flex flex-column">
+      <h5>Unplaced students</h5>
+      <p class="text-muted small flex-grow-1">Students without a selection, with the number of applications made.</p>
+      <form method="get" action="{% url 'reports:download' 'unplaced' %}" class="d-flex gap-2">
+        <button class="btn btn-outline-secondary btn-sm" name="format" value="csv" type="submit"><i class="bi bi-filetype-csv"></i> CSV</button>
+        <button class="btn btn-outline-success btn-sm" name="format" value="xlsx" type="submit"><i class="bi bi-file-earmark-excel"></i> Excel</button>
+      </form>
+    </div></div>
+  </div>
+
+  <div class="col-md-6 col-xl-4">
+    <div class="card shadow-sm h-100"><div class="card-body d-flex flex-column">
+      <h5>Branch-wise placement</h5>
+      <p class="text-muted small flex-grow-1">Registered, eligible, placed, unplaced and placement % for every branch.</p>
+      <form method="get" action="{% url 'reports:download' 'branchwise' %}" class="d-flex gap-2">
+        <button class="btn btn-outline-secondary btn-sm" name="format" value="csv" type="submit"><i class="bi bi-filetype-csv"></i> CSV</button>
+        <button class="btn btn-outline-success btn-sm" name="format" value="xlsx" type="submit"><i class="bi bi-file-earmark-excel"></i> Excel</button>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

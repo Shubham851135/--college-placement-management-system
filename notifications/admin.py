@@ -1,3 +1,9 @@
 from django.contrib import admin
 
-# Register your models here.
+from .models import EmailLog
+
+
+@admin.register(EmailLog)
+class EmailLogAdmin(admin.ModelAdmin):
+    list_display = ('to', 'subject', 'success', 'sent_at')
+    list_filter = ('success',)

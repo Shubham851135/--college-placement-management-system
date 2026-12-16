@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Companies{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h3 class="mb-0">Companies <span class="text-muted fs-6">({{ total }})</span></h3>
+  <a href="{% url 'companies:add' %}" class="btn btn-brand">
+    <i class="bi bi-plus-lg"></i> Add company</a>
+</div>
+
+<form method="get" class="card card-body shadow-sm mb-3">
+  <div class="row g-2">
+    <div class="col-md-8">
+      <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search company name">
+    </div>
+    <div class="col-md-4 d-flex gap-2">
+      <button class="btn btn-brand flex-fill" type="submit">Search</button>
+      <a href="{% url 'companies:list' %}" class="btn btn-outline-secondary">Reset</a>
+    </div>
+  </div>
+</form>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>Company</th><th>Website</th><th class="text-end">Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for c in page_obj %}
+        <tr>
+          <td><a href="{% url 'companies:detail' c.pk %}" class="fw-semibold text-decoration-none">{{ c.name }}</a></td>
+          <td>{% if c.website %}<a href="{{ c.website }}" target="_blank" rel="noopener">{{ c.website }}</a>{% else %}-{% endif %}</td>
+          <td class="text-end">
+            <a href="{% url 'companies:edit' c.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+            <a href="{% url 'companies:delete' c.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3" class="text-center text-muted py-4">No companies found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include 'partials/pagination.html' %}
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h3 class="mb-3">{{ title }}</h3>
+<form method="post" novalidate>
+  {% csrf_token %}
+
+  <div class="card shadow-sm mb-3">
+    <div class="card-header bg-white fw-semibold">Drive details</div>
+    <div class="card-body">
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div>
+      {% endif %}
+      <div class="row g-3">
+        {% for field in form %}
+          <div class="{% if field.name == 'required_skills' or field.name == 'selection_process' or field.name == 'eligible_branches' %}col-12{% else %}col-md-6{% endif %}">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+            {% for e in field.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm mb-3">
+    <div class="card-header bg-white fw-semibold">Interview / selection rounds</div>
+    <div class="card-body">
+      <p class="text-muted small">Add the rounds in order (for example Aptitude Test, Technical Interview, HR). Leave unused rows empty.</p>
+      {{ formset.management_form }}
+      {% if formset.non_form_errors %}<div class="alert alert-danger">{{ formset.non_form_errors }}</div>{% endif %}
+      {% for f in formset %}
+        <div class="row g-2 mb-2 align-items-start">
+          {% for hidden in f.hidden_fields %}{{ hidden }}{% endfor %}
+          <div class="col-md-6">
+            {{ f.name }}
+            {% for e in f.name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-4">
+            {{ f.date }}
+            {% for e in f.date.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-2">
+            {% if f.instance.pk %}
+              <div class="form-check mt-2">{{ f.DELETE }} <label class="form-check-label" for="{{ f.DELETE.id_for_label }}">Remove</label></div>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <button type="submit" class="btn btn-brand">Save drive</button>
+  <a href="{% url 'drives:list' %}" class="btn btn-outline-secondary">Cancel</a>
+</form>
+{% endblock %}

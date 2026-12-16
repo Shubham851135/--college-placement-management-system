@@ -1,0 +1,43 @@
+:root {
+  --brand: #1e3a8a;
+  --brand-dark: #172554;
+  --bg: #f4f6fb;
+  --sidebar-w: 240px;
+}
+body { background: var(--bg); font-family: 'Segoe UI', system-ui, sans-serif; }
+
+.app-wrapper { display: flex; min-height: 100vh; }
+.sidebar {
+  width: var(--sidebar-w); background: var(--brand-dark); color: #fff;
+  position: fixed; top: 0; bottom: 0; left: 0; z-index: 1030;
+  transition: transform .2s; overflow-y: auto;
+}
+.sidebar-brand {
+  padding: 1.25rem 1.5rem; font-size: 1.25rem; font-weight: 600;
+  border-bottom: 1px solid rgba(255, 255, 255, .1);
+}
+.sidebar-nav a {
+  display: block; padding: .75rem 1.5rem; color: rgba(255, 255, 255, .8); text-decoration: none;
+}
+.sidebar-nav a:hover, .sidebar-nav a.active { background: rgba(255, 255, 255, .12); color: #fff; }
+.sidebar-nav i { margin-right: .6rem; }
+
+.main-area { margin-left: var(--sidebar-w); flex: 1; min-width: 0; }
+.topbar {
+  background: #fff; padding: .75rem 1.5rem; display: flex; align-items: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
+}
+.content { padding: 1.5rem; }
+
+.auth-wrapper { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+.auth-card { width: 100%; max-width: 420px; }
+.brand-icon { font-size: 2.5rem; color: var(--brand); }
+
+.btn-brand { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn-brand:hover { background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
+
+@media (max-width: 991px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.show { transform: translateX(0); }
+  .main-area { margin-left: 0; }
+}

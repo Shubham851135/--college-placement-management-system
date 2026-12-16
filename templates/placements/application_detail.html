@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Application details{% endblock %}
+{% block content %}
+<a href="{% url 'placements:my_applications' %}" class="btn btn-link px-0 mb-2">&larr; Back to my applications</a>
+<h3>{{ application.drive.company.name }} <span class="text-muted fs-5">· {{ application.drive.job_role }}</span></h3>
+
+<div class="row g-3 mt-1">
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">Application</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-5">Status</dt>
+          <dd class="col-sm-7">{% include 'partials/status_badge.html' with app=application %}</dd>
+          <dt class="col-sm-5">Applied on</dt><dd class="col-sm-7">{{ application.applied_at|date:"d M Y" }}</dd>
+          <dt class="col-sm-5">CTC</dt><dd class="col-sm-7">{{ application.drive.ctc }} LPA</dd>
+          <dt class="col-sm-5">Drive date</dt><dd class="col-sm-7">{{ application.drive.drive_date|date:"d M Y" }}</dd>
+          <dt class="col-sm-5">Final decision</dt>
+          <dd class="col-sm-7">
+            {% if selection %}
+              <span class="badge {% if selection.status == 'selected' %}bg-success{% elif selection.status == 'rejected' %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{ selection.get_status_display }}</span>
+              {% if selection.ctc_offered %}<div class="small text-muted mt-1">Offered package: {{ selection.ctc_offered }} LPA</div>{% endif %}
+            {% else %}Not decided yet{% endif %}
+          </dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">Round results</div>
+      <ul class="list-group list-group-flush">
+        {% for row in round_rows %}
+          <li class="list-group-item">
+            <div class="d-flex justify-content-between align-items-center">
+              <span>{{ forloop.counter }}. {{ row.round.name }}</span>
+              {% if row.result %}
+                <span class="badge {% if row.result.result == 'cleared' %}bg-success{% elif row.result.result == 'failed' %}bg-danger{% else %}bg-secondary{% endif %}">{{ row.result.get_result_display }}</span>
+              {% else %}<span class="badge bg-secondary">Pending</span>{% endif %}
+            </div>
+            {% if row.result and row.result.remarks %}<div class="small text-muted mt-1">{{ row.result.remarks }}</div>{% endif %}
+          </li>
+        {% empty %}
+          <li class="list-group-item text-muted">This drive has no separate rounds.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

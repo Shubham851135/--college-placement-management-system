@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}Student Dashboard{% endblock %}
+{% block content %}
+<h3 class="mb-4">Welcome, {{ user.display_name }}</h3>
+
+{% if profile %}
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">Personal profile</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Name</dt><dd class="col-sm-8">{{ profile.name }}</dd>
+          <dt class="col-sm-4">Enrollment no.</dt><dd class="col-sm-8">{{ profile.enrollment_no }}</dd>
+          <dt class="col-sm-4">Email</dt><dd class="col-sm-8">{{ user.email }}</dd>
+          <dt class="col-sm-4">Phone</dt><dd class="col-sm-8">{{ profile.phone }}</dd>
+          <dt class="col-sm-4">Branch</dt><dd class="col-sm-8">{{ profile.branch.name }}</dd>
+          <dt class="col-sm-4">Semester</dt><dd class="col-sm-8">{{ profile.semester }}</dd>
+          <dt class="col-sm-4">CGPA</dt><dd class="col-sm-8">{{ profile.cgpa }}</dd>
+          <dt class="col-sm-4">Graduation year</dt><dd class="col-sm-8">{{ profile.graduation_year }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">Placement status</div>
+      <div class="card-body d-flex flex-column align-items-center justify-content-center">
+        <span class="badge fs-5 {% if placement_status == 'Placed' %}bg-success{% else %}bg-secondary{% endif %}">
+          {{ placement_status }}
+        </span>
+        {% if best_offer %}<div class="text-muted mt-2">Best offer: {{ best_offer }} LPA</div>{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">Upcoming drives for you</div>
+      <ul class="list-group list-group-flush">
+        {% for d in upcoming %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+              <a href="{% url 'placements:drive_detail' d.pk %}" class="fw-semibold text-decoration-none">{{ d.company.name }}</a>
+              <div class="small text-muted">{{ d.job_role }} · {{ d.ctc }} LPA</div>
+            </div>
+            <small class="text-muted">Apply by {{ d.deadline|date:"d M" }}</small>
+          </li>
+        {% empty %}
+          <li class="list-group-item text-muted">No open drives for you right now.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold d-flex justify-content-between">
+        <span>My recent applications</span>
+        <a href="{% url 'placements:my_applications' %}" class="small">View all</a>
+      </div>
+      <ul class="list-group list-group-flush">
+        {% for a in recent_applications %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+              <span class="fw-semibold">{{ a.drive.company.name }}</span>
+              <div class="small text-muted">{{ a.drive.job_role }}</div>
+            </div>
+            {% include 'partials/status_badge.html' with app=a %}
+          </li>
+        {% empty %}
+          <li class="list-group-item text-muted">You haven't applied to any drive yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% else %}
+  <div class="alert alert-warning">
+    No student profile is linked to this account. Please contact the TPO.
+  </div>
+{% endif %}
+{% endblock %}

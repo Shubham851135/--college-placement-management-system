@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Delete entry{% endblock %}
+{% block content %}
+<div class="card shadow-sm" style="max-width:560px;">
+  <div class="card-body">
+    <h5>Delete {{ entry.name }}?</h5>
+    <p class="text-muted">{{ entry.enrollment_no }} · {{ entry.branch.code }} · {{ entry.graduation_year }}</p>
+    {% if is_registered %}
+      <div class="alert alert-warning">
+        This student has already registered, so the entry cannot be deleted.
+      </div>
+      <a href="{% url 'masterlist:list' %}" class="btn btn-outline-secondary">Back</a>
+    {% else %}
+      <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Yes, delete</button>
+        <a href="{% url 'masterlist:list' %}" class="btn btn-outline-secondary">Cancel</a>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

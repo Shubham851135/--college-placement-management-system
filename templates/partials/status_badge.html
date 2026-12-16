@@ -1,0 +1,1 @@
+<span class="badge {% if app.status == 'selected' %}bg-success{% elif app.status == 'rejected' %}bg-danger{% elif app.status == 'withdrawn' %}bg-secondary{% elif app.status == 'applied' %}bg-primary{% else %}bg-info text-dark{% endif %}">{{ app.get_status_display }}</span>

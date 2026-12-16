@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Delete company{% endblock %}
+{% block content %}
+<div class="card shadow-sm" style="max-width:560px;">
+  <div class="card-body">
+    <h5>Delete {{ company.name }}?</h5>
+    <p class="text-muted">This cannot be undone.</p>
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">Yes, delete</button>
+      <a href="{% url 'companies:detail' company.pk %}" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

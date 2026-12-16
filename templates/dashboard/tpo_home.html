@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% block title %}TPO Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h3 class="mb-0">Placement Dashboard</h3>
+  <small class="text-muted">Refreshes every 30 seconds · last updated <span id="last-updated">just now</span></small>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="card shadow-sm h-100"><div class="card-body">
+    <div class="text-muted small">Registered students</div>
+    <div class="fs-3 fw-bold" data-card="total_students">{{ stats.cards.total_students }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card shadow-sm h-100"><div class="card-body">
+    <div class="text-muted small">Eligible students</div>
+    <div class="fs-3 fw-bold" data-card="eligible_students">{{ stats.cards.eligible_students }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card shadow-sm h-100"><div class="card-body">
+    <div class="text-muted small">Placed students</div>
+    <div class="fs-3 fw-bold text-success" data-card="placed_students">{{ stats.cards.placed_students }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card shadow-sm h-100"><div class="card-body">
+    <div class="text-muted small">Unplaced students</div>
+    <div class="fs-3 fw-bold text-danger" data-card="unplaced_students">{{ stats.cards.unplaced_students }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card shadow-sm h-100"><div class="card-body">
+    <div class="text-muted small">Participating students</div>
+    <div class="fs-3 fw-bold" data-card="participating_students">{{ stats.cards.participating_students }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card shadow-sm h-100"><div class="card-body">
+    <div class="text-muted small">Companies visited</div>
+    <div class="fs-3 fw-bold" data-card="companies_visited">{{ stats.cards.companies_visited }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card shadow-sm h-100"><div class="card-body">
+    <div class="text-muted small">Placement drives</div>
+    <div class="fs-3 fw-bold" data-card="total_drives">{{ stats.cards.total_drives }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card shadow-sm h-100"><div class="card-body">
+    <div class="text-muted small">Placement percentage</div>
+    <div class="fs-3 fw-bold text-primary" data-card="placement_percentage" data-suffix="%">{{ stats.cards.placement_percentage }}%</div></div></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card shadow-sm h-100"><div class="card-header bg-white fw-semibold">Placed vs Unplaced</div>
+      <div class="card-body"><div style="position:relative;height:300px;"><canvas id="chart-split"></canvas></div></div></div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card shadow-sm h-100"><div class="card-header bg-white fw-semibold">Branch-wise placement</div>
+      <div class="card-body"><div style="position:relative;height:300px;"><canvas id="chart-branch"></canvas></div></div></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100"><div class="card-header bg-white fw-semibold">Company-wise student selection</div>
+      <div class="card-body"><div style="position:relative;height:300px;"><canvas id="chart-company"></canvas></div></div></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100"><div class="card-header bg-white fw-semibold">Year-wise placement statistics</div>
+      <div class="card-body"><div style="position:relative;height:300px;"><canvas id="chart-year"></canvas></div></div></div>
+  </div>
+  <div class="col-12">
+    <div class="card shadow-sm"><div class="card-header bg-white fw-semibold">Monthly placement activity (last 12 months)</div>
+      <div class="card-body"><div style="position:relative;height:300px;"><canvas id="chart-monthly"></canvas></div></div></div>
+  </div>
+</div>
+
+{{ stats|json_script:"stats-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+  var initial = JSON.parse(document.getElementById('stats-data').textContent);
+  var C = {blue: '#1e3a8a', green: '#16a34a', slate: '#94a3b8', amber: '#f59e0b'};
+  var base = {responsive: true, maintainAspectRatio: false};
+  var intY = {y: {beginAtZero: true, ticks: {precision: 0}}};
+  var charts = {};
+
+  function ds(label, data, color) {
+    return {label: label, data: data, backgroundColor: color, borderColor: color};
+  }
+
+  function build(s) {
+    var c = s.charts;
+    charts.split = new Chart(document.getElementById('chart-split'), {
+      type: 'pie',
+      data: {labels: c.split.labels,
+             datasets: [{data: c.split.data, backgroundColor: [C.green, C.slate]}]},
+      options: base});
+    charts.branch = new Chart(document.getElementById('chart-branch'), {
+      type: 'bar',
+      data: {labels: c.branch.labels,
+             datasets: [ds('Registered', c.branch.registered, C.slate), ds('Placed', c.branch.placed, C.green)]},
+      options: Object.assign({}, base, {scales: intY})});
+    charts.company = new Chart(document.getElementById('chart-company'), {
+      type: 'bar',
+      data: {labels: c.company.labels, datasets: [ds('Students selected', c.company.selected, C.blue)]},
+      options: Object.assign({}, base, {indexAxis: 'y', scales: {x: {beginAtZero: true, ticks: {precision: 0}}}})});
+    charts.year = new Chart(document.getElementById('chart-year'), {
+      type: 'line',
+      data: {labels: c.year.labels,
+             datasets: [ds('Registered', c.year.registered, C.slate), ds('Placed', c.year.placed, C.green)]},
+      options: Object.assign({}, base, {scales: intY})});
+    charts.monthly = new Chart(document.getElementById('chart-monthly'), {
+      type: 'bar',
+      data: {labels: c.monthly.labels,
+             datasets: [ds('Applications', c.monthly.applications, C.blue), ds('Selections', c.monthly.selections, C.green)]},
+      options: Object.assign({}, base, {scales: intY})});
+  }
+
+  function setData(chart, labels, arrays) {
+    chart.data.labels = labels;
+    chart.data.datasets.forEach(function (d, i) { d.data = arrays[i]; });
+    chart.update();
+  }
+
+  function refresh(s) {
+    var c = s.charts;
+    document.querySelectorAll('[data-card]').forEach(function (el) {
+      el.textContent = s.cards[el.dataset.card] + (el.dataset.suffix || '');
+    });
+    setData(charts.split, c.split.labels, [c.split.data]);
+    setData(charts.branch, c.branch.labels, [c.branch.registered, c.branch.placed]);
+    setData(charts.company, c.company.labels, [c.company.selected]);
+    setData(charts.year, c.year.labels, [c.year.registered, c.year.placed]);
+    setData(charts.monthly, c.monthly.labels, [c.monthly.applications, c.monthly.selections]);
+    document.getElementById('last-updated').textContent = new Date().toLocaleTimeString();
+  }
+
+  build(initial);
+
+  setInterval(function () {
+    fetch('{% url "dashboard:chart_data" %}', {credentials: 'same-origin'})
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (s) { if (s) refresh(s); })
+      .catch(function () {});
+  }, 30000);
+})();
+</script>
+{% endblock %}

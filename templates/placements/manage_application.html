@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% block title %}Manage application{% endblock %}
+{% block content %}
+<a href="{% url 'drives:applicants' drive.pk %}" class="btn btn-link px-0 mb-2">&larr; Back to applicants</a>
+
+<div class="d-flex flex-wrap justify-content-between align-items-start mb-3 gap-2">
+  <div>
+    <h3 class="mb-1"><a href="{% url 'tpostudents:detail' application.student.pk %}" class="text-decoration-none text-dark">{{ application.student.name }}</a></h3>
+    <div class="text-muted">
+      {{ application.student.enrollment_no }} · {{ application.student.branch.code }} ·
+      CGPA {{ application.student.cgpa }} · {{ application.student.user.email }}
+    </div>
+  </div>
+  <div class="text-end">
+    <div class="fw-semibold">{{ drive.company.name }} · {{ drive.job_role }} · {{ drive.ctc }} LPA</div>
+    <div>Status: {% include 'partials/status_badge.html' with app=application %}
+      {% if selection %}<span class="badge bg-dark">Decision: {{ selection.get_status_display }}{% if selection.ctc_offered %} ({{ selection.ctc_offered }} LPA){% endif %}</span>{% endif %}
+    </div>
+  </div>
+</div>
+
+{% if locked %}
+  <div class="alert alert-secondary">The student withdrew this application, so it can no longer be changed.</div>
+{% endif %}
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">1. Progress status</div>
+      <div class="card-body">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="action" value="status">
+          <div class="mb-3">
+            {{ status_form.status }}
+            {% for e in status_form.status.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+          </div>
+          <button type="submit" class="btn btn-brand" {% if locked %}disabled{% endif %}>Update status</button>
+        </form>
+        <div class="form-text mt-2">Changing the status of a Selected or Rejected application reopens it.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">2. Round results</div>
+      <div class="card-body">
+        {% if has_rounds %}
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="action" value="rounds">
+          {% for round, result_field, remarks_field in rounds_form.round_rows %}
+            <div class="row g-2 mb-2 align-items-center">
+              <div class="col-md-4 fw-semibold">{{ forloop.counter }}. {{ round.name }}</div>
+              <div class="col-md-3">{{ result_field }}</div>
+              <div class="col-md-5">{{ remarks_field }}</div>
+            </div>
+          {% endfor %}
+          <button type="submit" class="btn btn-brand mt-2" {% if locked %}disabled{% endif %}>Save round results</button>
+        </form>
+        {% else %}
+          <p class="text-muted mb-0">This drive has no rounds. Use the final decision below.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">3. Final decision</div>
+      <div class="card-body">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="action" value="decision">
+          <div class="mb-3">
+            <label class="form-label" for="{{ decision_form.decision.id_for_label }}">Decision</label>
+            {{ decision_form.decision }}
+            {% for e in decision_form.decision.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="{{ decision_form.ctc_offered.id_for_label }}">{{ decision_form.ctc_offered.label }}</label>
+            {{ decision_form.ctc_offered }}
+            <div class="form-text">{{ decision_form.ctc_offered.help_text }}</div>
+            {% for e in decision_form.ctc_offered.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+          </div>
+          <button type="submit" class="btn btn-brand" {% if locked %}disabled{% endif %}>Save decision</button>
+        </form>
+        <div class="form-text mt-2">Waiting keeps the student unplaced and the application in process.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">Student's other applications</div>
+      <ul class="list-group list-group-flush">
+        {% for h in history %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+              <a href="{% url 'tpoapps:detail' h.pk %}" class="fw-semibold text-decoration-none">{{ h.drive.company.name }}</a>
+              <div class="small text-muted">{{ h.drive.job_role }} · {{ h.drive.ctc }} LPA</div>
+            </div>
+            {% include 'partials/status_badge.html' with app=h %}
+          </li>
+        {% empty %}
+          <li class="list-group-item text-muted">No other applications.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}{{ student.name }}{% endblock %}
+{% block content %}
+<a href="{% url 'tpostudents:list' %}" class="btn btn-link px-0 mb-2">&larr; Back to students</a>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h3 class="mb-0">{{ student.name }}
+    {% if is_placed %}<span class="badge bg-success fs-6">Placed</span>{% else %}<span class="badge bg-secondary fs-6">Not placed</span>{% endif %}
+  </h3>
+  <form method="post" action="{% url 'tpostudents:toggle' student.pk %}"
+        onsubmit="return confirm('{% if student.user.is_active %}Deactivate{% else %}Activate{% endif %} this account?');">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button class="btn {% if student.user.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}" type="submit">
+      {% if student.user.is_active %}Deactivate account{% else %}Activate account{% endif %}</button>
+  </form>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">Profile</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-5">Enrollment no.</dt><dd class="col-sm-7">{{ student.enrollment_no }}</dd>
+          <dt class="col-sm-5">Email</dt><dd class="col-sm-7">{{ student.user.email }}</dd>
+          <dt class="col-sm-5">Phone</dt><dd class="col-sm-7">{{ student.phone }}</dd>
+          <dt class="col-sm-5">Branch</dt><dd class="col-sm-7">{{ student.branch.name }}</dd>
+          <dt class="col-sm-5">Semester</dt><dd class="col-sm-7">{{ student.semester }}</dd>
+          <dt class="col-sm-5">CGPA</dt><dd class="col-sm-7">{{ student.cgpa }}</dd>
+          <dt class="col-sm-5">Graduation year</dt><dd class="col-sm-7">{{ student.graduation_year }}</dd>
+          <dt class="col-sm-5">Account</dt>
+          <dd class="col-sm-7">{% if student.user.is_active %}Active{% else %}Inactive{% endif %}</dd>
+          <dt class="col-sm-5">Best offer</dt>
+          <dd class="col-sm-7">{% if best_offer %}{{ best_offer }} LPA{% else %}-{% endif %}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">Placement history</div>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead class="table-light"><tr><th>Company</th><th>Role</th><th>CTC</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            {% for a in applications %}
+            <tr>
+              <td>{{ a.drive.company.name }}</td>
+              <td>{{ a.drive.job_role }}</td>
+              <td>{{ a.drive.ctc }}</td>
+              <td>{% include 'partials/status_badge.html' with app=a %}</td>
+              <td class="text-end"><a href="{% url 'tpoapps:detail' a.pk %}" class="btn btn-sm btn-outline-primary">Manage</a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center text-muted py-4">No applications yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

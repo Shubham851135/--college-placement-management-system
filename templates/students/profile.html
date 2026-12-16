@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<h3 class="mb-4">My Profile</h3>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">College records</div>
+      <div class="card-body">
+        <dl class="row mb-2">
+          <dt class="col-sm-5">Name</dt><dd class="col-sm-7">{{ profile.name }}</dd>
+          <dt class="col-sm-5">Enrollment no.</dt><dd class="col-sm-7">{{ profile.enrollment_no }}</dd>
+          <dt class="col-sm-5">Email</dt><dd class="col-sm-7">{{ user.email }}</dd>
+          <dt class="col-sm-5">Branch</dt><dd class="col-sm-7">{{ profile.branch.name }}</dd>
+          <dt class="col-sm-5">Graduation year</dt><dd class="col-sm-7">{{ profile.graduation_year }}</dd>
+        </dl>
+        <small class="text-muted">These come from college records and can only be changed by the TPO.</small>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">Update your details</div>
+      <div class="card-body">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% for field in form %}
+            <div class="mb-3">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% for e in field.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+            </div>
+          {% endfor %}
+          <button type="submit" class="btn btn-brand">Save changes</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

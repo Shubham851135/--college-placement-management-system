@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Placement Drives{% endblock %}
+{% block content %}
+<h3 class="mb-3">Placement Drives <span class="text-muted fs-6">({{ total }})</span></h3>
+
+<form method="get" class="card card-body shadow-sm mb-3">
+  <div class="row g-2">
+    <div class="col-md-5">
+      <input type="text" name="q" value="{{ q }}" class="form-control"
+             placeholder="Search company, job role or location">
+    </div>
+    <div class="col-md-2">
+      <input type="number" step="0.1" min="0" name="min_ctc" value="{{ min_ctc }}"
+             class="form-control" placeholder="Min LPA">
+    </div>
+    <div class="col-md-2">
+      <select name="show" class="form-select">
+        <option value="open" {% if show != 'all' %}selected{% endif %}>Open drives</option>
+        <option value="all" {% if show == 'all' %}selected{% endif %}>All drives</option>
+      </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+      <button class="btn btn-brand flex-fill" type="submit">Search</button>
+      <a href="{% url 'placements:drive_list' %}" class="btn btn-outline-secondary">Reset</a>
+    </div>
+  </div>
+</form>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>Company</th><th>Role</th><th>Location</th><th>CTC (LPA)</th>
+            <th>Apply by</th><th>Your status</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td class="fw-semibold">{{ row.drive.company.name }}</td>
+          <td>{{ row.drive.job_role }}</td>
+          <td>{{ row.drive.location }}</td>
+          <td>{{ row.drive.ctc }}</td>
+          <td>{{ row.drive.deadline|date:"d M Y" }}</td>
+          <td>
+            {% if row.application %}
+              {% include 'partials/status_badge.html' with app=row.application %}
+            {% elif not row.drive.is_open %}
+              <span class="badge bg-secondary">Closed</span>
+            {% elif row.eligible %}
+              <span class="badge bg-success">Eligible</span>
+            {% else %}
+              <span class="badge bg-danger">Not eligible</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            <a href="{% url 'placements:drive_detail' row.drive.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No drives found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include 'partials/pagination.html' %}
+{% endblock %}
