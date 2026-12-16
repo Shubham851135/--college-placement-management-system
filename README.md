@@ -786,8 +786,7 @@ Contributions, issues and suggestions are welcome.
 **Shubham Kumar**
 
 - GitHub: [@Shubham851135](https://github.com/Shubham851135)
-- LinkedIn: `<add your LinkedIn profile URL>`
-- Email: `<add your public contact email>`
+- LinkedIn: `www.linkedin.com/in/shubham-kumar-br09`
 
 <!-- Optional: add one line about your degree, college and graduation year. -->
 
